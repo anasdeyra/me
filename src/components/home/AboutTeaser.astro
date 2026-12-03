@@ -31,7 +31,12 @@ const photo = contentImage('en/profile', profile.photo);
 // "Practices" is how the work is done; every other group is the stack. A group that only holds a [TBD] marker is
 // named, so the gap stays visible instead of silently shrinking the stack.
 const practicesGroup = skills.groups.find((g) => g.name === 'Practices');
-const practices = practicesGroup?.items.filter((i) => !TBD.test(i)) ?? [];
+const practices = [
+  t('home.about.practice.scope'),
+  t('home.about.practice.owner'),
+  t('home.about.practice.updates'),
+  t('home.about.practice.handover'),
+];
 const stackGroups = skills.groups.filter((g) => g !== practicesGroup);
 const stack = [
   ...stackGroups.flatMap((g) => g.items.filter((i) => !TBD.test(i))),
@@ -109,16 +114,14 @@ const rows = [
       {profile.shortBio}
     </p>
 
-    {practices.length > 0 && (
-      <div class="reveal mt-10">
-        <h3 class="text-base">{t('home.about.practices')}</h3>
-        <ul class="mt-4 flex flex-wrap gap-2" role="list">
-          {practices.map((p) => (
-            <li class="tr-practice">{p}</li>
-          ))}
-        </ul>
-      </div>
-    )}
+    <div class="reveal mt-10">
+      <h3 class="text-base">{t('home.about.practices')}</h3>
+      <ul class="mt-4 flex flex-wrap gap-2" role="list">
+        {practices.map((p) => (
+          <li class="tr-practice">{p}</li>
+        ))}
+      </ul>
+    </div>
 
     {aboutLive && (
       <p class="reveal mt-10">
