@@ -164,7 +164,8 @@ Verify with `pnpm build && pnpm check` before finishing any change.
     `[--w:n]` classes; then the CV pill) while the chat window shows an empty history and a skeleton header; then the avatar and
     name replace the skeleton, Anas's two bubbles (each after its own typing dots), chips one by one, the draft and the send button (~3.7 s). A small
     script then cycles the chips once through every topic and stays on "New product or other" (`--hero-cycle-step`, ends ~8.5 s).
-    Every draft change (cycle or click) shows the visitor's typing dots first (`.hero-typing-out`, `--hero-type`), then the draft pops.
+    Every draft, the first one on load included (`data-intro`), shows the visitor's typing dots first (`.hero-typing-out`), then pops;
+    `--hero-type` is 500 ms while the hero plays itself and 300 ms once the cycle ends or the visitor takes over (`data-settled`).
     The sunny full stop lands once "What do you need built?" has popped in (`--hero-stop`, ~3.2 s). A press, key or focus in the
     chips stops the cycle (WCAG 2.2.2); the draft's `aria-live` is off while it cycles. Without JS there is no cycle. Only the draft's
     typing and pop may sit inside `[data-need]` with a delay (each display toggle replays them; anything else replays too). Opacity and

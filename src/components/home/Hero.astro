@@ -219,8 +219,9 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
 </section>
 
 <script>
-  // The topic cycle: once the draft has popped in, the quick replies step through every topic and stay on the last
-  // ("New product or other"; each change swaps the draft and its link through the radios, and the draft pops).
+  // The topic cycle: once the first draft has popped in (data-intro delays its typing to the hero timeline), the quick
+  // replies step through every topic and stay on the last ("New product or other"; each change swaps the draft and its
+  // link through the radios: typing dots, then the draft pops). data-settled then shortens the typing for the visitor.
   // Timings come from the --hero-* properties. A press, key or focus in the chips stops it on the
   // visitor's choice (WCAG 2.2.2); the draft is not announced while it cycles. Skipped with reduced motion or no :has().
   const hero = document.querySelector<HTMLElement>('.hero');
@@ -245,7 +246,8 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
       return parseFloat(v) * (v.endsWith('ms') ? 1 : 1000) || 0;
     };
     const step = ms('--hero-cycle-step');
-    const settle = ms('--dur-spring-bouncy');
+    // The last draft's typing and pop, so the shorter visitor typing never cuts into it.
+    const settle = ms('--hero-type') + ms('--dur-spring-bouncy');
     const order = radios.slice(1);
     let timer = 0;
     let done = false;
@@ -255,22 +257,27 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
       events.forEach((e) => chips.removeEventListener(e, finish));
       // The live region comes back once the last draft has popped, so the cycle itself is never announced.
       draft.setAttribute('aria-live', 'polite');
+      delete hero.dataset.intro;
+      hero.dataset.settled = '';
       done = true;
     };
     const next = (i: number) => {
       timer = window.setTimeout(
         () => {
           if (i === order.length) return finish();
+          delete hero.dataset.intro;
           order[i].checked = true;
           next(i + 1);
         },
         i === order.length ? settle : step,
       );
     };
+    hero.dataset.intro = '';
     draft.setAttribute('aria-live', 'off');
     events.forEach((e) => chips.addEventListener(e, finish));
-    // Start when the draft's entrance has finished (resolves at once if the script loads late).
-    Promise.all(draft.getAnimations().map((a) => a.finished))
+    // Start when the first draft has popped (resolves at once if the script loads late).
+    const first = draft.querySelector<HTMLElement>('.hero-msg .hero-bubble');
+    Promise.all((first?.getAnimations() ?? []).map((a) => a.finished))
       .catch(() => {})
       .then(() => {
         if (!done) next(0);
@@ -473,12 +480,12 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
     /* On every chip change (the display toggle restarts both): the visitor's typing dots, then the draft pops. */
     .hero-bubble {
       animation: hero-pop var(--dur-spring-bouncy) var(--ease-spring-bouncy)
-        var(--hero-type) both;
+        calc(var(--hero-wait) + var(--hero-type)) both;
     }
     /* Bounded (3 blinks, about 3 s; WCAG 2.2.2), after the pop; then it stays on. */
     .hero-caret {
       animation: hero-blink 1.1s steps(1)
-        calc(var(--hero-type) + var(--dur-spring-bouncy)) 3;
+        calc(var(--hero-wait) + var(--hero-type) + var(--dur-spring-bouncy)) 3;
     }
   }
   @keyframes hero-pop {
@@ -513,13 +520,23 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
     --hero-chips: 2680ms;
     --hero-chip-step: 60ms;
     --hero-draft: 3000ms;
-    --hero-send: 3140ms;
+    --hero-send: 3650ms;
     /* The topic cycle (read by the script): one topic per step once the draft has popped. */
     --hero-cycle-step: 1600ms;
-    /* The visitor's typing dots before each draft, on load and on every chip change. */
-    --hero-type: 300ms;
+    /* The visitor's typing dots before each draft: 500 ms while the hero plays itself (load and cycle), 300 ms once the
+       visitor drives it (data-settled, set by the script when the cycle ends or the visitor takes over). */
+    --hero-type: 500ms;
+    /* How long the first draft waits (its typing then starts at --hero-draft): the script sets data-intro on load and
+       drops it at the first chip change. Without the script it is 0 and the draft window pops at --hero-draft instead. */
+    --hero-wait: 0s;
     /* The sunny full stop: once his question ("What do you need built?") has popped in. */
     --hero-stop: calc(var(--hero-msg-2) + var(--dur-spring-bouncy));
+  }
+  .hero[data-settled] {
+    --hero-type: 300ms;
+  }
+  .hero[data-intro] {
+    --hero-wait: var(--hero-draft);
   }
   .hero-to {
     position: relative;
@@ -607,8 +624,8 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
     }
     /* The visitor typing: outgoing colours, at the draft's end-bottom corner (where the bubble's tail will be). */
     .hero-typing-out {
-      --in: 0ms;
-      --out: var(--hero-type);
+      --in: var(--hero-wait);
+      --out: calc(var(--hero-wait) + var(--hero-type));
       inset-block: auto 0;
       inset-inline: auto 0;
       border-radius: var(--radius-lg);
@@ -668,6 +685,10 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
     }
     .hero-draft:dir(rtl) {
       transform-origin: 0 100%;
+    }
+    /* With the script, the first draft arrives like every other one: typing dots, then the pop. */
+    .hero[data-intro] .hero-draft {
+      animation: none;
     }
     .hero-send {
       animation: hero-rise var(--dur-spring) var(--ease-spring) var(--hero-send)
