@@ -272,6 +272,7 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
         i === order.length ? settle : step,
       );
     };
+    hero.dataset.cycle = '';
     hero.dataset.intro = '';
     draft.setAttribute('aria-live', 'off');
     events.forEach((e) => chips.addEventListener(e, finish));
@@ -686,8 +687,9 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
     .hero-draft:dir(rtl) {
       transform-origin: 0 100%;
     }
-    /* With the script, the first draft arrives like every other one: typing dots, then the pop. */
-    .hero[data-intro] .hero-draft {
+    /* With the script, the first draft arrives like every other one: typing dots, then the pop. Keyed to data-cycle,
+       which stays: a rule that stopped matching would restart this entrance (and its delay) and blank the draft. */
+    .hero[data-cycle] .hero-draft {
       animation: none;
     }
     .hero-send {
