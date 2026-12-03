@@ -553,27 +553,54 @@
 }
 
 /*
- * Scroll reveals (D8). Scroll-linked, so they track the finger and finish at a fixed scroll distance after the
- * block's leading edge enters the viewport: nothing arrives late on fast scrolls, and anchor jumps, Find and
- * Pagefind jumps land on blocks that are already past their range (fully visible). Content is never hidden by
- * default: without view() support, with reduced motion and in print it renders normally.
- * Put `.reveal` on a wrapper (the animation holds `translate`/`opacity` after it ends, so keep hover lifts on
- * inner elements); `[--i:n]` (0..3) staggers siblings that enter together. Never on the hero or LCP candidates.
+ * Scroll reveals (D8; stronger and varied by material since 2026-12-03). Scroll-linked, so they track the finger and
+ * finish at a fixed scroll distance after the block's leading edge enters the viewport: nothing arrives late on fast
+ * scrolls, and anchor jumps, Find and Pagefind jumps land on blocks that are already past their range (fully
+ * visible). Content is never hidden by default: without view() support, with reduced motion and in print it renders
+ * normally. Three materials, so sections do not all enter the same way:
+ *   .reveal        blocks, rows and cards: rise (opacity floor 0.92, so text never rests below AA mid-entry).
+ *   .reveal-mask   headings: the text rises out of a mask at its own baseline, like type set into place.
+ *   .reveal-frame  large framed cards (radius-xl): the frame opens from a smaller rounded window.
+ * Put them on a wrapper (the animation holds `translate`/`clip-path` after it ends, so keep hover motion on inner
+ * elements); `[--i:n]` (0..3) staggers siblings that enter together. The hero and page H1s use `.enter` (on load).
  */
 @keyframes reveal {
   from {
     /* Floor above 0 so text never rests below AA contrast while it is mid-entry near the viewport bottom. */
     opacity: 0.92;
-    translate: 0 14px;
+    translate: 0 1.5rem;
   }
   to {
     opacity: 1;
     translate: 0 0;
   }
 }
+/* The clip ends outset (never clips descenders, the focus ring or a hanging full stop) and stays there. */
+@keyframes reveal-mask {
+  from {
+    clip-path: inset(0 -1em 100% -1em);
+    translate: 0 0.6em;
+  }
+  to {
+    clip-path: inset(-0.5em -1em -0.5em -1em);
+    translate: 0 0;
+  }
+}
+@keyframes reveal-frame {
+  from {
+    clip-path: inset(6% 4% round var(--radius-xl));
+    translate: 0 2rem;
+  }
+  to {
+    clip-path: inset(-1rem round var(--radius-xl));
+    translate: 0 0;
+  }
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal {
+    .reveal,
+    .reveal-mask,
+    .reveal-frame {
       animation-name: reveal;
       animation-timing-function: var(--ease-out);
       animation-fill-mode: both;
@@ -581,17 +608,51 @@
       animation-range: entry calc(var(--i, 0) * 36px) entry
         calc(150px + var(--i, 0) * 36px);
     }
+    .reveal-mask {
+      animation-name: reveal-mask;
+      animation-range: entry calc(var(--i, 0) * 36px) entry
+        calc(120px + var(--i, 0) * 36px);
+    }
+    .reveal-frame {
+      animation-name: reveal-frame;
+      animation-range: entry calc(var(--i, 0) * 36px) entry
+        calc(260px + var(--i, 0) * 36px);
+    }
   }
 }
 /* Two-up card grids enter in pairs. */
 .reveal.work-card:nth-child(even) {
   --i: 1;
 }
+
+/*
+ * Load entrance for page headers (H1 and intro; the home hero has its own timeline in Hero.astro). Time-based, once,
+ * from first paint: the text comes into focus and rises (no overshoot on text). `[--i:n]` staggers the intro.
+ * Reduced motion and print: none.
+ */
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+    filter: blur(0.1em);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter var(--dur-3) var(--ease-out) calc(var(--i, 0) * 110ms)
+      both;
+  }
+}
 @media print {
-  .reveal {
+  .reveal,
+  .reveal-mask,
+  .reveal-frame,
+  .enter {
     animation: none !important;
     opacity: 1 !important;
     translate: none !important;
+    clip-path: none !important;
+    filter: none !important;
   }
 }
 

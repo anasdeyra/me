@@ -11,6 +11,15 @@
 // Under 64rem: headline, CV button (the recruiter door), then the draft, so both doors stay above the fold
 // (the work-mode line beside the CV button shows from 40rem; on a phone it would push the send button under the fold).
 // The H1 carries the conversion message and the SEO text; the avatar is decorative (the name sits beside it).
+//
+// Entrance (owner, 2026-12-03, "chat comes alive", reordered the same day): the left column plays first (headline
+// words come into focus one by one, then the CV pill) while the chat window waits with an empty history and Anas's
+// header as a loading skeleton. Then his avatar and name replace the skeleton, his two bubbles (each after typing dots), the
+// quick replies one by one, the visitor's draft and the send button. The sunny full stop lands once his question
+// ("What do you need built?") has popped in. The quick replies then cycle once through every topic and stay on the
+// last, "New product or other" (the script below). Plays on every load (a bfcache restore does not replay it). The
+// timeline is the --hero-* properties on .hero. Reduced motion: no entrance, no cycle, all visible. Without JS: no cycle.
+
 import { Image } from 'astro:assets';
 import HeroHeadline from '@/components/home/HeroHeadline.astro';
 import ArrowIcon from '@/components/site/ArrowIcon.astro';
@@ -80,6 +89,11 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
 
   <div class="hero-box">
     <div class="hero-to">
+      <span class="hero-skel" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
       {photo && (
         <Image
           src={photo}
@@ -105,7 +119,17 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
     </div>
 
     <div class="hero-thread">
+      <span class="hero-typing" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
       <p class="hero-in">{t('home.hero.hello')}</p>
+      <span class="hero-typing hero-typing-2" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
       <fieldset class="hero-needs">
         <legend class="hero-in">{t('home.hero.needs')}</legend>
         {needs.map(({ id, label }, i) => (
@@ -117,7 +141,16 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
               value={id}
               checked={i === 0}
             />
-            <label for={`hero-need-${i}`}>{label}</label>
+            <label
+              for={`hero-need-${i}`}
+              class={
+                ['[--i:0]', '[--i:1]', '[--i:2]', '[--i:3]', '[--i:4]'][
+                  Math.min(i, 4)
+                ]
+              }
+            >
+              {label}
+            </label>
           </>
         ))}
       </fieldset>
@@ -125,10 +158,17 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
 
     <div class="hero-draft" aria-live="polite">
       {needs.map(({ text }, i) => (
-        <p class="hero-bubble" data-need={i}>
-          {text}
-          <span class="hero-caret" aria-hidden="true" />
-        </p>
+        <div class="hero-msg" data-need={i}>
+          <span class="hero-typing hero-typing-out" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <p class="hero-bubble">
+            {text}
+            <span class="hero-caret" aria-hidden="true" />
+          </p>
+        </div>
       ))}
       <p class="hero-bubble is-fallback">
         {whatsappPrefill('home_hero')}
@@ -177,6 +217,66 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
     </div>
   </div>
 </section>
+
+<script>
+  // The topic cycle: once the draft has popped in, the quick replies step through every topic and stay on the last
+  // ("New product or other"; each change swaps the draft and its link through the radios, and the draft pops).
+  // Timings come from the --hero-* properties. A press, key or focus in the chips stops it on the
+  // visitor's choice (WCAG 2.2.2); the draft is not announced while it cycles. Skipped with reduced motion or no :has().
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const draft = hero?.querySelector<HTMLElement>('.hero-draft');
+  const chips = hero?.querySelector<HTMLElement>('.hero-needs');
+  const radios = [
+    ...(chips?.querySelectorAll<HTMLInputElement>('input') ?? []),
+  ];
+  if (
+    hero &&
+    draft &&
+    chips &&
+    radios.length > 1 &&
+    radios[0].checked &&
+    matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+    CSS.supports('selector(:has(*))')
+  ) {
+    const css = getComputedStyle(hero);
+    // The minifier may write a duration in s or ms (1000ms -> 1s), so read the unit.
+    const ms = (name: string) => {
+      const v = css.getPropertyValue(name).trim();
+      return parseFloat(v) * (v.endsWith('ms') ? 1 : 1000) || 0;
+    };
+    const step = ms('--hero-cycle-step');
+    const settle = ms('--dur-spring-bouncy');
+    const order = radios.slice(1);
+    let timer = 0;
+    let done = false;
+    const events = ['pointerdown', 'keydown', 'focusin'] as const;
+    const finish = () => {
+      clearTimeout(timer);
+      events.forEach((e) => chips.removeEventListener(e, finish));
+      // The live region comes back once the last draft has popped, so the cycle itself is never announced.
+      draft.setAttribute('aria-live', 'polite');
+      done = true;
+    };
+    const next = (i: number) => {
+      timer = window.setTimeout(
+        () => {
+          if (i === order.length) return finish();
+          order[i].checked = true;
+          next(i + 1);
+        },
+        i === order.length ? settle : step,
+      );
+    };
+    draft.setAttribute('aria-live', 'off');
+    events.forEach((e) => chips.addEventListener(e, finish));
+    // Start when the draft's entrance has finished (resolves at once if the script loads late).
+    Promise.all(draft.getAnimations().map((a) => a.finished))
+      .catch(() => {})
+      .then(() => {
+        if (!done) next(0);
+      });
+  }
+</script>
 
 <style>
   .hero {
@@ -330,6 +430,9 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
       var(--radius-xs);
     transform-origin: 0 100%;
   }
+  .hero-msg {
+    position: relative;
+  }
   .hero-caret {
     display: inline-block;
     inline-size: 2px;
@@ -367,13 +470,15 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    /* On every chip change (the display toggle restarts both): the visitor's typing dots, then the draft pops. */
     .hero-bubble {
       animation: hero-pop var(--dur-spring-bouncy) var(--ease-spring-bouncy)
-        both;
+        var(--hero-type) both;
     }
     /* Bounded (3 blinks, about 3 s; WCAG 2.2.2), after the pop; then it stays on. */
     .hero-caret {
-      animation: hero-blink 1.1s steps(1) var(--dur-spring-bouncy) 3;
+      animation: hero-blink 1.1s steps(1)
+        calc(var(--hero-type) + var(--dur-spring-bouncy)) 3;
     }
   }
   @keyframes hero-pop {
@@ -385,6 +490,249 @@ const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
   @keyframes hero-blink {
     50% {
       opacity: 0;
+    }
+  }
+
+  /*
+   * Entrance timeline (load, once). Delays are offsets on one clock from first paint; each part pairs its easing
+   * with its own duration token. Text only rises and focuses (no overshoot); shapes (window, avatar, bubbles, chips,
+   * the send button's arrow chip) land on springs. The typing dots stand where the first bubble grows from and
+   * leave as it pops, so nothing moves the layout (opacity and transforms only: no CLS).
+   */
+  .hero {
+    /* Left column first. */
+    --hero-word: 55ms;
+    --hero-cv: 700ms;
+    /* The chat: the window opens at once and holds the skeleton header until the headline is in (about 1.2 s). */
+    --hero-box: 80ms;
+    --hero-avatar: 1250ms;
+    --hero-typing: 1500ms;
+    --hero-msg-1: 1860ms;
+    --hero-typing-2: 2160ms;
+    --hero-msg-2: 2520ms;
+    --hero-chips: 2680ms;
+    --hero-chip-step: 60ms;
+    --hero-draft: 3000ms;
+    --hero-send: 3140ms;
+    /* The topic cycle (read by the script): one topic per step once the draft has popped. */
+    --hero-cycle-step: 1600ms;
+    /* The visitor's typing dots before each draft, on load and on every chip change. */
+    --hero-type: 300ms;
+    /* The sunny full stop: once his question ("What do you need built?") has popped in. */
+    --hero-stop: calc(var(--hero-msg-2) + var(--dur-spring-bouncy));
+  }
+  .hero-to {
+    position: relative;
+  }
+  .hero-skel {
+    display: none;
+  }
+  .hero-thread {
+    position: relative;
+  }
+  /* Explicit rows, so the question's typing dots can share the fieldset's row (see .hero-typing-2). */
+  .hero-thread > p {
+    grid-row: 1;
+  }
+  .hero-needs {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .hero-typing {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-box {
+      transform-origin: 50% 100%;
+      animation: hero-open var(--dur-spring-slow) var(--ease-spring-slow)
+        var(--hero-box) both;
+    }
+    /* Loading header: a circle and two bars where the avatar, name and title will be; pulses (bounded) until then. */
+    .hero-skel {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      display: grid;
+      grid-template-columns: 3rem auto;
+      grid-template-rows: auto auto;
+      align-content: center;
+      gap: 0.5rem 0.875rem;
+      block-size: 3rem;
+      pointer-events: none;
+      animation: hero-fade-out var(--dur-effect) var(--ease-effect)
+        var(--hero-avatar) both;
+    }
+    .hero-skel i {
+      inline-size: 7rem;
+      block-size: 0.75rem;
+      border-radius: var(--radius-pill);
+      background: color-mix(in oklab, var(--muted-foreground) 20%, transparent);
+      animation: hero-pulse 0.6s var(--ease-in-out) 0.15s 2 alternate;
+    }
+    .hero-skel i:first-child {
+      grid-row: 1 / span 2;
+      inline-size: 3rem;
+      block-size: 3rem;
+    }
+    .hero-skel i:last-child {
+      inline-size: 11rem;
+      block-size: 0.625rem;
+    }
+    .hero-box :global(.hero-avatar) {
+      animation: hero-pop-in var(--dur-spring-bouncy) var(--ease-spring-bouncy)
+        var(--hero-avatar) both;
+    }
+    .hero-to p {
+      animation: hero-rise var(--dur-3) var(--ease-out)
+        calc(var(--hero-avatar) + 90ms) both;
+    }
+    /* Typing dots before each of his messages, standing where that bubble will grow from (top start), gone as it pops.
+       --in / --out: when the dots appear and when the message replaces them. */
+    .hero-typing {
+      --in: var(--hero-typing);
+      --out: var(--hero-msg-1);
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      display: inline-flex;
+      gap: 0.3rem;
+      padding: 1.25rem 1.125rem;
+      border-radius: var(--radius-lg);
+      border-end-start-radius: var(--radius-xs);
+      background: var(--background);
+      transform-origin: 0 100%;
+      pointer-events: none;
+      animation: hero-typing calc(var(--out) - var(--in) + 120ms) linear
+        var(--in) both;
+    }
+    /* The visitor typing: outgoing colours, at the draft's end-bottom corner (where the bubble's tail will be). */
+    .hero-typing-out {
+      --in: 0ms;
+      --out: var(--hero-type);
+      inset-block: auto 0;
+      inset-inline: auto 0;
+      border-radius: var(--radius-lg);
+      border-end-end-radius: var(--radius-xs);
+      background: var(--ink);
+      transform-origin: 100% 100%;
+    }
+    .hero-typing-out i {
+      background: var(--background);
+    }
+    /* The question's dots share the fieldset's grid row, top-aligned, which is where the legend starts (an absolute
+       child of the fieldset would sit under the legend). */
+    .hero-typing-2 {
+      --in: var(--hero-typing-2);
+      --out: var(--hero-msg-2);
+      position: relative;
+      z-index: 1;
+      grid-row: 2;
+      grid-column: 1;
+      align-self: start;
+    }
+    .hero-typing i {
+      inline-size: 0.4rem;
+      block-size: 0.4rem;
+      border-radius: 50%;
+      background: var(--muted-foreground);
+      animation: hero-dot 0.36s var(--ease-in-out)
+        calc(var(--in) + 80ms + var(--j, 0) * 90ms) 2 alternate;
+    }
+    .hero-typing i:nth-child(2) {
+      --j: 1;
+    }
+    .hero-typing i:nth-child(3) {
+      --j: 2;
+    }
+    /* His bubbles grow from where their typing dots stood (top start), like received messages. */
+    .hero-in {
+      transform-origin: 0 0;
+      animation: hero-bubble-in var(--dur-spring-bouncy)
+        var(--ease-spring-bouncy) var(--hero-msg-1) both;
+    }
+    .hero-in:dir(rtl) {
+      transform-origin: 100% 0;
+    }
+    legend.hero-in {
+      animation-delay: var(--hero-msg-2);
+    }
+    .hero-needs label {
+      animation: hero-pop-in var(--dur-spring-bouncy) var(--ease-spring-bouncy)
+        calc(var(--hero-chips) + var(--i, 0) * var(--hero-chip-step)) both;
+    }
+    /* The draft's own pop replays on every chip change; the entrance sits on its wrapper so only the load waits. */
+    .hero-draft {
+      transform-origin: 100% 100%;
+      animation: hero-bubble-in var(--dur-spring-bouncy)
+        var(--ease-spring-bouncy) var(--hero-draft) both;
+    }
+    .hero-draft:dir(rtl) {
+      transform-origin: 0 100%;
+    }
+    .hero-send {
+      animation: hero-rise var(--dur-spring) var(--ease-spring) var(--hero-send)
+        both;
+    }
+    .hero-cv {
+      animation: hero-rise var(--dur-3) var(--ease-out) var(--hero-cv) both;
+    }
+  }
+  @keyframes hero-fade-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes hero-pulse {
+    to {
+      opacity: 0.45;
+    }
+  }
+  @keyframes hero-open {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+      scale: 0.96;
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+  @keyframes hero-pop-in {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+  @keyframes hero-bubble-in {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+  /* In (pop), hold, out as the first bubble takes its place. */
+  @keyframes hero-typing {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+    25%,
+    75% {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+  @keyframes hero-dot {
+    to {
+      translate: 0 -0.25rem;
+      opacity: 0.5;
     }
   }
 

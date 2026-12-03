@@ -18,13 +18,12 @@ const projects = all.filter((p) => p !== lead);
   <Section id="work" labelledby="work-title">
     <SectionHeading
       id="work-title"
-      class="reveal"
       eyebrow={t('home.work.eyebrow')}
     >
       {t('home.work.title')}
     </SectionHeading>
     {lead && (
-      <MetisFeature project={lead} headingId="metis-title" class="reveal col-span-12" />
+      <MetisFeature project={lead} headingId="metis-title" class="reveal-frame col-span-12" />
     )}
     {projects.length > 0 && (
       <>

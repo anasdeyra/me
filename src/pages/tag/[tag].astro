@@ -72,11 +72,11 @@ const title = t('tag.title', { tag: tag.label });
         <p class="mb-3 text-sm font-medium text-muted-foreground">
           {t('tag.eyebrow')}
         </p>
-        <h1 id="tag-title" class="text-5xl">
+        <h1 id="tag-title" class="enter text-5xl">
           {title}
         </h1>
       </div>
-      <div class="col-span-12 mt-6 max-w-measure md:col-span-8 lg:col-span-5 lg:col-start-8 lg:mt-0 lg:self-end">
+      <div class="enter col-span-12 mt-6 max-w-measure [--i:1] md:col-span-8 lg:col-span-5 lg:col-start-8 lg:mt-0 lg:self-end">
         {tag.pillar && tag.description && (
           <p class="text-lg text-ink">{tag.description}</p>
         )}

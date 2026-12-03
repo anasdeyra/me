@@ -153,9 +153,23 @@ Verify with `pnpm build && pnpm check` before finishing any change.
   Buttons use the `transition-morph` utility (corners/scale on the fast spring, colour on effect; pressed corners tighten one step besides
   the 0.97 squash); the 45° arrow turn is one unlayered `[data-arrow]` rule (icons need no transition classes); `.go-chip` is the round
   arrow chip inside pills.
-  - `.reveal` (scroll-linked `view()`, finishes within 150px of entering, stagger with `[--i:0..3]`, `md:[--i:1]`): wrapper
-    elements only, not on elements that also move on hover; never on the hero, LCP candidates or forms. Off for reduced motion
-    and print; content is never hidden without support.
+  - Scroll reveals (scroll-linked `view()`, stagger with `[--i:0..3]`, `md:[--i:1]`), three materials so sections do not all
+    enter alike: `.reveal` (blocks, rows, cards: 1.5rem rise, opacity floor 0.92; done within 150px of entering), `.reveal-mask`
+    (headings: the text rises out of a mask; `SectionHeading` applies it, so callers add no reveal) and `.reveal-frame` (large
+    radius-xl framed cards, MetisFeature and the about spec card: the frame opens from a smaller rounded window). Wrapper elements
+    only, not on elements that also move on hover; never on forms. Off for reduced motion and print; content is never hidden without support.
+  - Load entrances (2026-12-03): page H1s and their intro use `.enter` (time-based once on load: focus + rise, `[--i:1]` for the
+    intro). The home hero has its own timeline (`--hero-*` on `.hero` in `Hero.astro`, every load; owner order 2026-12-03): the
+    left column first (H1 words come into focus one by one, `HeroHeadline` splits them into inline-block spans with literal
+    `[--w:n]` classes; then the CV pill) while the chat window shows an empty history and a skeleton header; then the avatar and
+    name replace the skeleton, Anas's two bubbles (each after its own typing dots), chips one by one, the draft and the send button (~3.7 s). A small
+    script then cycles the chips once through every topic and stays on "New product or other" (`--hero-cycle-step`, ends ~8.5 s).
+    Every draft change (cycle or click) shows the visitor's typing dots first (`.hero-typing-out`, `--hero-type`), then the draft pops.
+    The sunny full stop lands once "What do you need built?" has popped in (`--hero-stop`, ~3.2 s). A press, key or focus in the
+    chips stops the cycle (WCAG 2.2.2); the draft's `aria-live` is off while it cycles. Without JS there is no cycle. Only the draft's
+    typing and pop may sit inside `[data-need]` with a delay (each display toggle replays them; anything else replays too). Opacity and
+    transforms only (no CLS); measured: LCP unchanged (1.8 s, the H1), Speed Index 1.3 -> 2.4 s (performance 99); the
+    cycle script is 0.53 KB gz. Reduced motion: no entrance, no cycle.
   - `[data-pointer]` hosts (the clients map stage) get the map flashlight from `src/scripts/pointer.ts`
     (fine pointers only; writes custom properties through CSSOM, never markup `style=""`). It must work without it.
   - Hover rules live inside `@media (hover: hover)` with a `:focus-visible` (or `:has(a:focus-visible)`) equivalent. Motion is
@@ -585,3 +599,12 @@ verification): **`docs/launch-checklist.md`**. Summary:
   outline pill plus "Hiring? Open to full-time roles: <work modes>." (from 40rem). Headline stress was picked in a dev-only lab
   (deleted) from a sunny full stop, two tones, or both: the owner chose both. A proof line that followed the chosen chip replaced the
   subline for a round, then the owner removed it and the subline with it: the left column is the H1 and the CV door only.
+- 2026-12-03 appearance motion (owner: "animate every section, the hero most"; owner picked "chat comes alive", every load and CSS
+  only, stronger scroll-linked reveals over time-triggered ones): the hero gets a load choreography (headline words focus in, the
+  chat types itself), page headers get `.enter`, and scroll reveals gain two materials (`.reveal-mask` for headings,
+  `.reveal-frame` for big framed cards); the FAQ items and the closing CTA now reveal too. Supersedes "never on the hero or LCP
+  candidates" for `.reveal`: the LCP was measured unchanged. The footer has no reveal (its last rows cannot scroll 150px into view).
+- 2026-12-03 hero order (owner): left column first, chat header as a loading skeleton with an empty history meanwhile, then the
+  info, the messages and a one-time topic cycle (a small script: the only clean way to swap the real draft and link), and the
+  sunny full stop. Revised the same day: the cycle ends on "New product or other", and the sunny lands once "What do you
+  need built?" has popped in (it first waited for the cycle, with and then without a 1.4 s gap).

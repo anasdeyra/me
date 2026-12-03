@@ -2,6 +2,9 @@
 // The home H1 (owner pick from the hero lab, 2026-12-03: "both"). The lead-in is muted grey and the payoff ("that make
 // money") ink, and the full stop is the M3 "sunny" badge Booked lands on in the Metis race (yellow fill, ink outline).
 // The badge is decorative (the full stop stays in the text for screen readers) and pops once on the bouncy spring.
+// Entrance (owner, 2026-12-03): each word comes into focus and rises in reading order (blur + rise, no overshoot on
+// text), and the sunny full stop spins in last (its delay comes from the hero's timeline). Words are inline-blocks so `translate`
+// applies; the spaces between them stay real text, so wrapping, balance and reading are unchanged.
 import { shapePoints } from '@/lib/m3-shapes';
 import { cn } from '@/lib/utils';
 
@@ -18,22 +21,40 @@ const lead = cut > 0 ? text.slice(0, cut) : '';
 const rest = cut > 0 ? text.slice(cut) : text;
 const stop = rest.endsWith('.');
 const payoff = stop ? rest.slice(0, -1) : rest;
+// Literal classes so Tailwind generates them (word index -> entrance delay step; 16 covers any headline we would write).
+const STEP = [
+  '[--w:0]', '[--w:1]', '[--w:2]', '[--w:3]', '[--w:4]', '[--w:5]', '[--w:6]', '[--w:7]',
+  '[--w:8]', '[--w:9]', '[--w:10]', '[--w:11]', '[--w:12]', '[--w:13]', '[--w:14]', '[--w:15]',
+];
+const words = [
+  ...lead.split(' ').filter(Boolean).map((w) => ({ w, lead: true })),
+  ...payoff.split(' ').filter(Boolean).map((w) => ({ w, lead: false })),
+];
+const step = (i: number) => STEP[Math.min(i, STEP.length - 1)];
 const points = shapePoints('sunny', 48)
   .map(([x, y]) => `${x},${y}`)
   .join(' ');
 ---
 
 <h1 id={id} class={cn('hero-h1', className)}>
-  {lead && <span class="hero-lead">{lead}</span>}{payoff}{
-    stop && (
-      <>
-        <span class="sr-only">.</span>
-        <svg class="hero-stop" viewBox="-4 -4 108 108" aria-hidden="true">
-          <polygon points={points} />
-        </svg>
-      </>
-    )
-  }
+  {words.map(({ w, lead: isLead }, i) => (
+    <>
+      <span class:list={['hero-word', isLead && 'hero-lead', step(i)]}>
+        {w}{i === words.length - 1 && stop && (
+          <>
+            <span class="sr-only">.</span>
+            <svg
+              class:list={['hero-stop', step(words.length)]}
+              viewBox="-4 -4 108 108"
+              aria-hidden="true"
+            >
+              <polygon points={points} />
+            </svg>
+          </>
+        )}
+      </span>{i < words.length - 1 && ' '}
+    </>
+  ))}
 </h1>
 
 <style>
@@ -72,10 +93,27 @@ const points = shapePoints('sunny', 48)
       margin-inline-end: -0.36em;
     }
   }
+  .hero-word {
+    display: inline-block;
+  }
+  /* --hero-word: the delay between words (set on .hero in Hero.astro with the rest of the hero timeline). */
   @media (prefers-reduced-motion: no-preference) {
+    .hero-word {
+      animation: hero-word var(--dur-3) var(--ease-out)
+        calc(var(--w) * var(--hero-word, 55ms)) both;
+    }
+    /* Lands last: the hero sets --hero-stop (after the whole entrance has settled, see Hero.astro); elsewhere, a beat
+       after the last word (its index is the word count). */
     .hero-stop {
       animation: hero-stop var(--dur-spring-bouncy) var(--ease-spring-bouncy)
-        0.2s both;
+        var(--hero-stop, calc(var(--w) * var(--hero-word, 55ms) + 380ms)) both;
+    }
+  }
+  @keyframes hero-word {
+    from {
+      opacity: 0;
+      translate: 0 0.4em;
+      filter: blur(0.12em);
     }
   }
   @keyframes hero-stop {

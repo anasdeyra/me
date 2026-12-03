@@ -1,5 +1,6 @@
 ---
 // Section title on the grid: optional eyebrow above an h2 (h3 with level={3}). The slot is the heading text.
+// Scroll entry: the eyebrow rises, then the heading rises out of its mask (`.reveal-mask`); callers add no reveal.
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -13,13 +14,13 @@ const { id, eyebrow, level = 2, class: className } = Astro.props;
 const Tag = `h${level}` as const;
 ---
 
-<div class={cn('reveal col-span-12 mb-10 md:col-span-6 lg:col-span-5', className)}>
+<div class={cn('col-span-12 mb-10 md:col-span-6 lg:col-span-5', className)}>
   {eyebrow && (
-    <p class="eyebrow mb-3 text-sm font-medium text-muted-foreground">
+    <p class="reveal eyebrow mb-3 text-sm font-medium text-muted-foreground">
       {eyebrow}
     </p>
   )}
-  <Tag id={id} class="text-4xl">
+  <Tag id={id} class={cn('reveal-mask text-4xl', eyebrow && '[--i:1]')}>
     <slot />
   </Tag>
 </div>
