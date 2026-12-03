@@ -2,14 +2,18 @@ title: Huginn
 type:
   discriminant: side
 outcome: >-
-  An open-source Go API that aggregates airline and travel suppliers for
-  booking and servicing. In development.
+  An open-source Go API that aggregates airline and travel suppliers for booking
+  and servicing. In development.
 year: 2026
+tags: []
 stack:
   - Go
 role: Creator
+metrics: []
 heroImage: heroImage.jpg
 heroAlt: Illustration of Huginn, Odin's raven, in black on cream
+gallery: []
+links: {}
 featured: true
 order: 1
 draft: false

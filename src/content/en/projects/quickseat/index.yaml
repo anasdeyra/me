@@ -8,15 +8,18 @@ type:
 outcome: >-
   Advanced reservation, table management and guest CRM for restaurants, bars,
   clubs, hotel dining venues and multi-branch hospitality groups.
+tags: []
 stack:
   - React
   - NestJS
   - TypeScript
 role: Built reservations, online booking and table management
+metrics: []
 heroImage: heroImage.jpg
 heroAlt: >-
   Reservation software screens: a table floor plan, a reservations list and a
   booking calendar with time slots
+gallery: []
 links:
   live: https://quickseat.co
 featured: true

@@ -179,13 +179,18 @@ Verify with `pnpm build && pnpm check` before finishing any change.
     The hero's arrow chip on that CTA is white with an emerald arrow. There is no `--rule` token: every separator is a neutral `--border` hairline, and fewer lines is the default. There is no
     glow: no gradient/grain layer, no pointer spotlight (tokens `--glow-*`, `--dusk-*`, `--grain*` are gone). Utility: `text-yellow`.
     Exact values and contrast ratios: `:root` / `.dark` in `global.css`. The theme-color hexes live in `src/lib/theme.ts`.
-  - Home hero (owner pick 2026-11-23, hero lab 2 option C "Composer"): headline and subline on 6 columns, and on columns 8-12 the
-    primary action in working form: a WhatsApp draft addressed to Anas (avatar, name, title, city and UTC offset). Need chips (real
-    radios: booking, integration, AI, product, something else) swap a pre-rendered draft bubble and its prefilled `wa.me` link through
-    `:has()`; no JS. Without `:has()` the chips hide and the generic `home_hero` draft shows. The CV is a plain link under the copy.
-    Under 64rem: headline, CV link, the draft, subline (both doors stay above the fold on a phone). The one motion is the bubble's
-    pop on the bouncy spring when the choice changes (reduced motion: none). No record in the hero (owner, 2026-11-23): rating and
-    countries live in `#proof`; `career.startYear` and `career.projects` are no longer rendered. Chip and draft copy is `[Draft]`.
+  - Home hero (owner pick 2026-11-23, hero lab 2 option C "Composer"; chat look 2026-12-03): headline and subline on 6 columns, and
+    on columns 8-12 the primary action in working form: a WhatsApp chat with Anas on a `--muted` surface (header: avatar, name, title,
+    city and UTC offset over a hairline). Anas speaks first in page-colour bubbles: his Metis role (the one proof line; not a stats
+    row), then the question, which is the chips' `<legend>`. Need chips (real radios, four so they fit two rows on a phone: booking,
+    integration, AI, new product or other) are quick replies that swap the visitor's pre-rendered draft (an `--ink` bubble) and its
+    prefilled `wa.me` link through `:has()`; no JS. Without `:has()` the chips hide and the generic `home_hero` draft shows. The CV
+    is a plain link under the copy. From 64rem the hero is top-aligned (no 100svh centring), so the work section follows directly.
+    Under 64rem: headline, CV link, the chat, subline (both doors stay above the fold on a phone: the send button ends at y=782 on
+    390x844). Motion: the draft pops on the bouncy spring when the choice changes and its yellow caret (the hero's one `--brand`
+    detail) blinks three times, bounded (reduced motion: none). No eyebrow above the H1 (Impeccable's craft floor bans it). No record
+    in the hero (owner, 2026-11-23): rating and countries live in `#proof`; `career.startYear` and `career.projects` are no longer
+    rendered. Chip and draft copy is `[Draft]`.
   - Scroll-driven animations: lightningcss drops shorthand `animation-timeline`/`animation-range` in some cascades, so write longhands.
   - Keep any map label above the flashlight layer with a background halo (`paint-order: stroke`), or it is unreadable under the pointer.
   - JS before interaction on `/`: re-measure (last measured ~4 KB gz of the 5 KB budget, which included the now-removed SpecToggle
@@ -563,3 +568,9 @@ verification): **`docs/launch-checklist.md`**. Summary:
   the C2 masthead, ghost-ish portrait and record lines are gone. Both labs (`/lab/hero`, `/lab/hero-2`) are deleted.
   `PRODUCT.md` (Impeccable's product record, written from this file and `.agents/product-marketing.md`) stays at the root.
 - 2026-11-23 motion pass (owner): `.reveal` now also on SectionHeading, work/blog cards, CV entries and contact rows; FAQ panels open on the spatial spring (`::details-content` + `interpolate-size`), the +/- turns on the bouncy spring; link chips scale on hover/press. `MetisFeature` (polish pass the same day, owner picked "race" over a polished Before/After toggle, and a loop while visible over play-once): the booking flow is a **race of two lanes** on one grid (lanes are rows and steps columns from a 36rem container, flipped below it, one DOM through subgrid). Before has six steps; After skips Recap page and Confirm modal ("removed", the line runs through) and shows Ancillaries as a dashed ring. Both planes take off together and fly 4.5 s vs 1.5 s (3:1, as about 3 min vs about 1 min) on a cruise `linear()` (position never overshoots); a trail draws behind each and each time turns ink on landing. M3 Expressive pass (owner, same day): planes pop in on the bouncy spring banking nose-up, dots pop on the bouncy spring once the plane has cleared them, and on touchdown Booked spins and springs from a circle into the M3 "sunny" badge (ink outline, yellow fill; polygons from `m3-shapes.ts` in one hashed inline `<style>`). The loop rewinds on springs (trails retract, dots deflate from Booked back to Search, badge back to a circle) instead of fading. All motion is CSS on `data-race` (`armed` / `flying` / `resetting`); a small script sequences the loop. The finished race is the default (no JS, reduced motion, Auto-play off). The Before/After radios and the time bar are gone.
+- 2026-12-03 hero chat look (owner: "the hero feels bland"; Impeccable critique 22/32, owner picked composer-first, same world, top 3 fixes,
+  full copy freedom): the composer card became a chat on `--muted` (Anas's bubbles in the page colour, the visitor's draft in ink, the
+  yellow caret blinks three times), Anas's first bubble is his Metis role (proof in the first screen), the hero is top-aligned from 64rem
+  (no 100svh centring), the H1 is `text-4xl` up to `xl` (it broke into six lines at 1024px). Chips are four (product merged into
+  "New product or other", generic draft) and the drafts lost "I found you on deyra.dev" so the send button stays above the fold on a
+  390x844 phone. The suggested yellow eyebrow above the H1 was dropped (Impeccable bans eyebrows above headings).

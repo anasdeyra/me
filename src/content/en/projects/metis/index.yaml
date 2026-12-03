@@ -30,7 +30,7 @@ metrics:
   - value: 1st
     label: tech provider to offer NDC booking split with Air France-KLM
     context: December 2024
-heroImage: heroImage.png
+heroImage: heroImage.jpg
 heroAlt: Metis logo
 gallery: []
 links:
