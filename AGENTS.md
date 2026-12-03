@@ -74,7 +74,7 @@ src/
                         testimonials/, experience/, education/, tags/ (YAML; folder per project/post, images co-located)
   i18n/                 en.ts dictionary + t() / tParts() (sentence split around {slot} links)
   data/lighthouse.json  written by scripts/lighthouse.mjs only (never by hand); not rendered anywhere since Spec mode was removed
-  keystatic/            schemas: shared.ts (settings, clients), locale.ts (per-locale factories), options.ts
+  keystatic/            schemas: shared.ts (settings, clients), locale.ts (per-locale factories), options.ts, hero-crop.tsx (project hero crop editor)
   layouts/BaseLayout.astro  head/meta/OG, fonts, theme script, skip link, header, footer (`footerCta` prop)
   lib/                  utils.ts (cn), reader.ts (Keystatic reader), content.ts (typed content helpers),
                         seo.ts (canonical URLs), theme.ts (`THEME_COLOR`: the only literal theme-color hexes; keep equal to `--background`), schema.ts (JSON-LD builders: WebSite, Person, ProfilePage),
@@ -270,6 +270,9 @@ Tokens and utilities live in `src/styles/global.css`; reuse them instead of raw 
   experience are `draft: true`. Grep for both before launch.
 - Contact details, profile links and Upwork stats live in `src/content/shared/settings.yaml` (single source of truth);
   UI microcopy (reply times, WhatsApp prefill templates) lives in `src/i18n`.
+- Project hero crop (2026-12-03): `heroImage` + `heroCrop` (`src/keystatic/hero-crop.tsx`) give a pan/zoom editor with a live preview of the 1280px
+  hero frame. The file is never re-encoded: the crop is `{x, y, zoom}` (focus in %, default 50/0/1 = the old `object-top`), applied in
+  `ProjectVisual.astro` as object-position + scale about the same point, through a hashed inline `<style>` (no `style=""`). Gallery images are not cropped.
 - Edit: `pnpm dev`, open `http://localhost:4321/keystatic`.
 
 ## i18n groundwork

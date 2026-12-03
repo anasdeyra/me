@@ -6,6 +6,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { ProjectView } from '@/lib/projects';
 import { cn } from '@/lib/utils';
+import { createHash } from 'node:crypto';
 
 interface Props {
   project: ProjectView;
@@ -31,6 +32,20 @@ const sizes =
     ? '(min-width: 1440px) 1280px, 100vw'
     : '(min-width: 768px) 50vw, 100vw';
 const eager = loading === 'eager';
+
+// Hero crop (Keystatic `heroCrop`): object-position + scale about the same point, so the focus stays put when zooming.
+// Only the project's own hero is cropped (gallery overrides are not). Default crop = the old `object-top`.
+const crop = image === project.hero?.image ? project.hero?.crop : undefined;
+const cropClass =
+  crop && (crop.x !== 50 || crop.y !== 0 || crop.zoom !== 1)
+    ? `crop-${crop.x}-${crop.y}-${crop.zoom}`.replaceAll('.', '_')
+    : undefined;
+let cropCss: string | undefined;
+if (crop && cropClass) {
+  const css = `.${cropClass}{object-position:${crop.x}% ${crop.y}%;transform:scale(${crop.zoom});transform-origin:${crop.x}% ${crop.y}%}`;
+  Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('base64')}`);
+  cropCss = css;
+}
 const hasImage = !!image;
 // An image without alt text is decorative: hide the frame from assistive tech.
 const decorative = !hasImage || !alt;
@@ -43,6 +58,7 @@ const word =
     .split(/\s+/)[0] || project.title;
 ---
 
+{cropCss && <style is:inline set:html={cropCss} />}
 <div
   class={cn(
     'frame-grid frame-box relative flex aspect-[16/10] flex-col overflow-hidden rounded-lg border border-border',
@@ -63,11 +79,11 @@ const word =
     </span>
   )}
   {hasImage ? (
-    <div class="relative min-h-0 flex-1">
+    <div class="relative min-h-0 flex-1 overflow-hidden">
       <Image
         src={image}
         alt={alt}
-        class="absolute inset-0 size-full object-cover object-top"
+        class={cn('absolute inset-0 size-full object-cover object-top', cropClass)}
         widths={size === 'hero' ? [640, 960, 1280, 1920] : [480, 720, 960]}
         sizes={sizes}
         loading={loading}

@@ -2,6 +2,7 @@
 // Each factory takes the locale so adding FR is `projects_fr: projects('fr')` in keystatic.config.ts.
 // Images without a `directory` are stored next to their entry (folder-per-entry layout).
 import { collection, fields, singleton } from '@keystatic/core';
+import { heroCropField, heroImageField } from './hero-crop';
 import {
   employmentTypes,
   postCtas,
@@ -200,7 +201,8 @@ export const projects = (locale: string) =>
           validation: { length: { max: 3 } },
         },
       ),
-      heroImage: fields.image({ label: 'Hero image' }),
+      heroImage: heroImageField('Hero image'),
+      heroCrop: heroCropField(),
       heroAlt: fields.text({ label: 'Hero image alt text' }),
       gallery: fields.array(
         fields.object({

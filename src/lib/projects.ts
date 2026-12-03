@@ -39,7 +39,12 @@ export interface ProjectView {
   headline?: ProjectMetric;
   /** Research only. */
   status?: ResearchStatus;
-  hero?: { image: ImageMetadata; alt: string };
+  hero?: {
+    image: ImageMetadata;
+    alt: string;
+    /** Pan/zoom set in Keystatic: focus point in % and zoom factor. */
+    crop: { x: number; y: number; zoom: number };
+  };
   gallery: { image: ImageMetadata; alt: string; caption?: string }[];
   links: { kind: ProjectLinkKind; href: string }[];
   /** Label/value rows for QuickFacts (links are rendered separately). */
@@ -139,7 +144,7 @@ async function projectView(
     headline: metrics[0],
     status,
     hero: heroFile
-      ? { image: heroFile, alt: text(entry.heroAlt) ?? '' }
+      ? { image: heroFile, alt: text(entry.heroAlt) ?? '', crop: entry.heroCrop }
       : undefined,
     gallery: entry.gallery.map((g) => ({
       image: contentImage(dir, g.image)!,

@@ -19,7 +19,11 @@ role: '[TBD]'
 timeline: '[TBD]'
 team: '[TBD]'
 metrics: []
-heroAlt: ''
+heroImage: heroImage.jpg
+heroCrop:
+  x: 50
+  y: 70
+  zoom: 1
 gallery: []
 links: {}
 featured: false
