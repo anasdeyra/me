@@ -186,6 +186,8 @@ export const en = {
   'home.hero.need.ai': 'AI workflow',
   'home.hero.need.other': 'New product or other',
   'home.hero.send': 'Continue on WhatsApp',
+  // The recruiter door: CV button, then the work modes from settings.career.
+  'home.hero.hiring': 'Hiring? Open to full-time roles: {modes}.',
   'upwork.badge.risingTalent': 'Rising Talent',
   'upwork.badge.topRated': 'Top Rated',
   'upwork.badge.topRatedPlus': 'Top Rated Plus',

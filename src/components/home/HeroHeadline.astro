@@ -1,0 +1,93 @@
+---
+// The home H1 (owner pick from the hero lab, 2026-12-03: "both"). The lead-in is muted grey and the payoff ("that make
+// money") ink, and the full stop is the M3 "sunny" badge Booked lands on in the Metis race (yellow fill, ink outline).
+// The badge is decorative (the full stop stays in the text for screen readers) and pops once on the bouncy spring.
+import { shapePoints } from '@/lib/m3-shapes';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  text: string;
+  id?: string;
+  class?: string;
+}
+const { text, id, class: className } = Astro.props;
+
+// shortcut: the payoff starts at the last " that " (a headline without one is all ink); make it a Keystatic field if the headline changes shape.
+const cut = text.lastIndexOf(' that ');
+const lead = cut > 0 ? text.slice(0, cut) : '';
+const rest = cut > 0 ? text.slice(cut) : text;
+const stop = rest.endsWith('.');
+const payoff = stop ? rest.slice(0, -1) : rest;
+const points = shapePoints('sunny', 48)
+  .map(([x, y]) => `${x},${y}`)
+  .join(' ');
+---
+
+<h1 id={id} class={cn('hero-h1', className)}>
+  {lead && <span class="hero-lead">{lead}</span>}{payoff}{
+    stop && (
+      <>
+        <span class="sr-only">.</span>
+        <svg class="hero-stop" viewBox="-4 -4 108 108" aria-hidden="true">
+          <polygon points={points} />
+        </svg>
+      </>
+    )
+  }
+</h1>
+
+<style>
+  .hero-h1 {
+    max-inline-size: 14ch;
+    font-weight: 600;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .hero-lead {
+    color: var(--muted-foreground);
+  }
+  /* Sized and set like a full stop: on the baseline, a little larger than the period it replaces. */
+  .hero-stop {
+    display: inline-block;
+    inline-size: 0.3em;
+    block-size: 0.3em;
+    margin-inline-start: 0.06em;
+    vertical-align: baseline;
+    overflow: visible;
+  }
+  .hero-stop polygon {
+    fill: var(--brand);
+    stroke: var(--ink);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  /* Phone: no cap, and the badge hangs (takes no width), so the H1 wraps in three lines down to 375px and the send button
+     stays above the fold. The gutter (>= 16px) holds the hang (at most about 15px). */
+  @media (width < 64rem) {
+    .hero-h1 {
+      max-inline-size: none;
+    }
+    .hero-stop {
+      margin-inline-end: -0.36em;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-stop {
+      animation: hero-stop var(--dur-spring-bouncy) var(--ease-spring-bouncy)
+        0.2s both;
+    }
+  }
+  @keyframes hero-stop {
+    from {
+      scale: 0;
+      rotate: -120deg;
+    }
+  }
+  @media (forced-colors: active) {
+    .hero-stop polygon {
+      fill: CanvasText;
+      stroke: none;
+    }
+  }
+</style>

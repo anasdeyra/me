@@ -58,7 +58,8 @@ src/
                         ContactForm (3 fields + honeypot, one inline script), CopyEmail, QrCode (build-time SVG), Analytics,
                         Search (trigger + native dialog; lazy Pagefind chunk),
                         MorphShape (decorative M3 shape that morphs, twists and changes tone with scroll; replaces the tick rings)
-  components/home/      Hero (headline + a WhatsApp draft composer: need chips swap the prefilled message, zero JS), Services (timelines, per-row WhatsApp ask, quotes), Process + ProcessThread (the process as a scroll-linked founder/me chat), AboutTeaser (two readers: founder story + recruiter spec card),
+  components/home/      Hero (headline + a WhatsApp draft composer: need chips swap the prefilled message, zero JS),
+                        HeroHeadline (the H1: muted lead-in, ink payoff, M3 "sunny" full stop), Services (timelines, per-row WhatsApp ask, quotes), Process + ProcessThread (the process as a scroll-linked founder/me chat), AboutTeaser (two readers: founder story + recruiter spec card),
                         Faq (native details), SelectedWork + MetisFeature (lead case study: boarding pass with the booking race), Proof (clients map + reviews, one `#proof` section), LatestWriting
                         (the gated ones go live via the `sections.*` gates)
   components/cv/        CvEntry
@@ -179,16 +180,19 @@ Verify with `pnpm build && pnpm check` before finishing any change.
     The hero's arrow chip on that CTA is white with an emerald arrow. There is no `--rule` token: every separator is a neutral `--border` hairline, and fewer lines is the default. There is no
     glow: no gradient/grain layer, no pointer spotlight (tokens `--glow-*`, `--dusk-*`, `--grain*` are gone). Utility: `text-yellow`.
     Exact values and contrast ratios: `:root` / `.dark` in `global.css`. The theme-color hexes live in `src/lib/theme.ts`.
-  - Home hero (owner pick 2026-11-23, hero lab 2 option C "Composer"; chat look 2026-12-03): headline and subline on 6 columns, and
+  - Home hero (owner pick 2026-11-23, hero lab 2 option C "Composer"; chat look 2026-12-03): headline and CV door on 6 columns, and
     on columns 8-12 the primary action in working form: a WhatsApp chat with Anas on a `--muted` surface (header: avatar, name, title,
     city and UTC offset over a hairline). Anas speaks first in page-colour bubbles: his Metis role (the one proof line; not a stats
     row), then the question, which is the chips' `<legend>`. Need chips (real radios, four so they fit two rows on a phone: booking,
     integration, AI, new product or other) are quick replies that swap the visitor's pre-rendered draft (an `--ink` bubble) and its
-    prefilled `wa.me` link through `:has()`; no JS. Without `:has()` the chips hide and the generic `home_hero` draft shows. The CV
-    is a plain link under the copy. From 64rem the hero is top-aligned (no 100svh centring), so the work section follows directly.
-    Under 64rem: headline, CV link, the chat, subline (both doors stay above the fold on a phone: the send button ends at y=782 on
-    390x844). Motion: the draft pops on the bouncy spring when the choice changes and its yellow caret (the hero's one `--brand`
-    detail) blinks three times, bounded (reduced motion: none). No eyebrow above the H1 (Impeccable's craft floor bans it). No record
+    prefilled `wa.me` link through `:has()`; no JS. Without `:has()` the chips hide and the generic `home_hero` draft shows. The H1
+    (`HeroHeadline`) has two tones, the lead-in in `--muted-foreground` and the payoff from the last " that " in ink, and its full
+    stop is the M3 "sunny" badge of the Metis race (yellow fill, ink outline, pops once on the bouncy spring; under 64rem it hangs
+    into the gutter and the 14ch cap is off, so the H1 keeps three lines down to 375px). There is no subline
+    (the Keystatic `hero.subline` field is kept but not rendered). The CV is an outline pill under the H1, with the work modes from `settings.career` beside it from 40rem. From 64rem the hero is top-aligned (no 100svh centring), so the work section follows directly.
+    Under 64rem: headline, CV pill, then the chat (both doors stay above the fold on a phone: the send button ends at about
+    y=803 on 390x844; the work-mode line is hidden there because it pushed the button under the fold). Motion: the draft pops on the bouncy spring when the choice changes and its yellow caret (with the sunny full stop,
+    the hero's only `--brand` details) blinks three times, bounded (reduced motion: none). No eyebrow above the H1 (Impeccable's craft floor bans it). No record
     in the hero (owner, 2026-11-23): rating and countries live in `#proof`; `career.startYear` and `career.projects` are no longer
     rendered. Chip and draft copy is `[Draft]`.
   - Scroll-driven animations: lightningcss drops shorthand `animation-timeline`/`animation-range` in some cascades, so write longhands.
@@ -574,3 +578,7 @@ verification): **`docs/launch-checklist.md`**. Summary:
   (no 100svh centring), the H1 is `text-4xl` up to `xl` (it broke into six lines at 1024px). Chips are four (product merged into
   "New product or other", generic draft) and the drafts lost "I found you on deyra.dev" so the send button stays above the fold on a
   390x844 phone. The suggested yellow eyebrow above the H1 was dropped (Impeccable bans eyebrows above headings).
+- 2026-12-03 hero left column (owner: "the left part of the hero feels bland"; Impeccable bolder pass): the CV link became an
+  outline pill plus "Hiring? Open to full-time roles: <work modes>." (from 40rem). Headline stress was picked in a dev-only lab
+  (deleted) from a sunny full stop, two tones, or both: the owner chose both. A proof line that followed the chosen chip replaced the
+  subline for a round, then the owner removed it and the subline with it: the left column is the H1 and the CV door only.

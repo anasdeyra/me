@@ -1,0 +1,27 @@
+title: '[Draft] Payment integrations: Adyen, Stripe and BNP'
+type:
+  discriminant: client
+  value:
+    clientType: B2B travel booking platform
+    nda: false
+outcome: >-
+  [Draft] Integrated Adyen, Stripe and BNP Paribas payments into a B2B booking
+  platform. [TBD: headline result]
+year: 2025
+tags: []
+stack:
+  - TypeScript
+  - Node.js
+  - Adyen
+  - Stripe
+  - '[TBD]'
+role: '[TBD]'
+timeline: '[TBD]'
+team: '[TBD]'
+metrics: []
+heroAlt: ''
+gallery: []
+links: {}
+featured: false
+order: 3
+draft: true

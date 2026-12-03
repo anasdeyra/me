@@ -1,5 +1,5 @@
 ---
-// Home section 1 (owner pick 2026-11-23, hero lab 2 option C "Composer"): the outcome headline and subline on the
+// Home section 1 (owner pick 2026-11-23, hero lab 2 option C "Composer"): the outcome headline and the CV door on the
 // left; on the right the primary action in its working form, a WhatsApp chat with Anas. He speaks first (his Metis
 // role, then the question, which is the chips' legend); the chips are quick replies; the visitor's draft is the ink
 // bubble, so the first message is already half written. (Chat look: critique of 2026-12-03, "the hero feels bland".)
@@ -8,10 +8,13 @@
 // hide and the generic draft and link show. The draft bubble pops on the bouncy spring when the choice changes
 // (display toggles restart the animation) and its yellow caret blinks three times; both off under reduced motion.
 //
-// Under 64rem: headline, CV link (the recruiter door), the draft, then the subline, so both doors stay above the fold.
+// Under 64rem: headline, CV button (the recruiter door), then the draft, so both doors stay above the fold
+// (the work-mode line beside the CV button shows from 40rem; on a phone it would push the send button under the fold).
 // The H1 carries the conversion message and the SEO text; the avatar is decorative (the name sits beside it).
 import { Image } from 'astro:assets';
+import HeroHeadline from '@/components/home/HeroHeadline.astro';
 import ArrowIcon from '@/components/site/ArrowIcon.astro';
+import Button from '@/components/site/Button.astro';
 import WhatsAppButton from '@/components/site/WhatsAppButton.astro';
 import { t } from '@/i18n';
 import { whatsappPrefill } from '@/lib/contact';
@@ -40,25 +43,38 @@ const needs = [
     text: whatsappPrefill('home_hero'),
   },
 ];
+const { career } = settings;
+const modes = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(
+  career.workModes.map((m) => t(`workMode.${m}` as const)),
+);
 ---
 
 <section class="hero wrap grid-page" aria-labelledby="hero-head">
   <div class="hero-copy">
-    <h1 id="hero-head" class="text-4xl xl:text-5xl">
-      {home.hero.headline}
-    </h1>
-    <p class="hero-line text-lg">{home.hero.subline}</p>
+    <HeroHeadline
+      id="hero-head"
+      class="text-4xl xl:text-5xl"
+      text={home.hero.headline}
+    />
     {showCv && (
-      <p class="hero-cv text-sm">
-        <a
-          class="link"
+      <div class="hero-cv">
+        <Button
           href="/cv"
+          variant="outline"
+          size="sm"
+          class="gap-2"
           data-track="cv_view"
           data-track-source="hero"
         >
-          {t('cta.viewCv')}
-        </a>
-      </p>
+          {t('work.cta.cv')}
+          <ArrowIcon class="size-4" />
+        </Button>
+        {career.openToRoles && (
+          <p class="hidden text-sm text-muted-foreground sm:block">
+            {t('home.hero.hiring', { modes })}
+          </p>
+        )}
+      </div>
     )}
   </div>
 
@@ -168,31 +184,25 @@ const needs = [
     align-content: center;
     padding-block: 2rem 3rem;
   }
-  /* Phone: headline, CV link, the draft (the action), then the subline. */
+  /* Phone: headline, CV button, then the draft (the action). */
   .hero-copy {
     display: contents;
   }
-  .hero-copy > *,
+  /* :global: the H1 is HeroHeadline's root, outside this component's scope. */
+  .hero-copy > :global(*),
   .hero-box {
     grid-column: 1 / -1;
   }
   .hero-cv {
     order: 1;
-    margin-block-start: -1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-block-start: -1rem;
   }
   .hero-box {
     order: 2;
-  }
-  .hero-line {
-    order: 3;
-    margin-block-start: -1rem;
-    max-inline-size: 34ch;
-  }
-  .hero-copy h1 {
-    max-inline-size: 14ch;
-    font-weight: 600;
-    color: var(--ink);
-    text-wrap: balance;
   }
 
   /* The chat: a muted surface; his bubbles are the page colour, the visitor's draft is ink. */
@@ -387,9 +397,6 @@ const needs = [
       display: block;
       grid-column: 1 / span 6;
       align-self: center;
-    }
-    .hero-line {
-      margin-block-start: 1.5rem;
     }
     .hero-cv {
       margin-block-start: 2rem;
